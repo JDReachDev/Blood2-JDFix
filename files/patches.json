@@ -87,5 +87,484 @@
   "orig": "00b00900",
   "new": "00c00900",
   "desc": "SizeOfImage covers .b2fx"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1323217,
+  "va": "0x10009f69",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e8aa110b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1323773,
+  "va": "0x1000a195",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e87e0f0b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1324180,
+  "va": "0x1000a32c",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e8e70d0b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1324552,
+  "va": "0x1000a4a0",
+  "orig": "85c0c7862c0a000000000000c786300a000000000000",
+  "new": "e8730c0b009090909090909090909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1325117,
+  "va": "0x1000a6d5",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e83e0a0b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1325576,
+  "va": "0x1000a8a0",
+  "orig": "85c0c7862c0a000000000000c786300a000000000000",
+  "new": "e873080b009090909090909090909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1325977,
+  "va": "0x1000aa31",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e8e2060b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1326343,
+  "va": "0x1000ab9f",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e874050b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1326886,
+  "va": "0x1000adbe",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e855030b00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1295978,
+  "va": "0x10003502",
+  "orig": "ff90d0010000",
+  "new": "e8197b0b0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1303041,
+  "va": "0x10005099",
+  "orig": "ff92d0010000",
+  "new": "e8825f0b0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1323997,
+  "va": "0x1000a275",
+  "orig": "ff90d0010000",
+  "new": "e8a60d0b0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1332511,
+  "va": "0x1000c3b7",
+  "orig": "ff90d0010000",
+  "new": "e864ec0a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1333455,
+  "va": "0x1000c767",
+  "orig": "ff91d0010000",
+  "new": "e8b4e80a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1333591,
+  "va": "0x1000c7ef",
+  "orig": "ff91d0010000",
+  "new": "e82ce80a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1362225,
+  "va": "0x100137c9",
+  "orig": "ff90d0010000",
+  "new": "e852780a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1459156,
+  "va": "0x1002b26c",
+  "orig": "ff90d0010000",
+  "new": "e8affd080090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1462465,
+  "va": "0x1002bf59",
+  "orig": "ff90d0010000",
+  "new": "e8c2f0080090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1315074,
+  "va": "0x10007f9a",
+  "orig": "ff9238020000",
+  "new": "e8b1300b0090",
+  "inplace": true,
+  "desc": "enemy aim: head target goes through the aim fix"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 2045320,
+  "va": "0x100bb020",
+  "orig": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "new": "5357e8000000005b8b8371d00200ff742410ff742410ff90d001000083c4088b44240c8b7c2410e8400000005f5bc3905357e8000000005b8b8341d00200ff742418ff742418ff742418ff742418ff903802000083c410508b7c24188b442410e807000000585f5bc39090905357e8000000005b83ec0c8b8b05d0020054508b11ff9200010000e82c00000083f803771ed98483f5000000b903000000d9448cfcd8c9d86c8ffcd95c8ffce2f0ddd883c40c5f5bc39090905357e8000000005b8d83b96c0000508b83b9cf0200ff90040100005985c07416508b8bb9cf0200ff9108010000db1c245883f8037605b8040000005f5bc390905357e8000000005b505152c7862c0a0000000000008b86540a0000ff5024d9c0d8a6300a0000d9e4dfe0f6c401750fd89b89000000dfe0f6c401752aeb02ddd8e87bffffff83f8037712d8a6380a0000d8448379d99e300a0000eb0cc786300a000000000000ddd85a59585f5b85c0c3",
+  "inplace": true,
+  "desc": "enemy aim: aim behind a moving target, reaction time (code in the tail of .rdata)"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 2045680,
+  "va": "0x100bb188",
+  "orig": "00000000000000000000000000000000",
+  "new": "9a99193ecdcccc3dcdcc4c3d00000000",
+  "inplace": true,
+  "desc": "enemy aim settings: Lag per difficulty",
+  "tune": "lag"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 2045696,
+  "va": "0x100bb198",
+  "orig": "00000000000000000000000000000000",
+  "new": "0000003fcdcccc3e0000803e00000000",
+  "inplace": true,
+  "desc": "enemy aim settings: Reaction per difficulty",
+  "tune": "react"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 2045712,
+  "va": "0x100bb1a8",
+  "orig": "00000000",
+  "new": "0000c03f",
+  "inplace": true,
+  "desc": "enemy aim: keep-rhythm window"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1285968,
+  "va": null,
+  "orig": "1a700000",
+  "new": "00720000",
+  "inplace": true,
+  "desc": ".rdata VirtualSize covers the aim code"
+ },
+ {
+  "file": "BLOOD2P2.REZ",
+  "offset": 1285996,
+  "va": null,
+  "orig": "40000040",
+  "new": "60000060",
+  "inplace": true,
+  "desc": ".rdata executable (aim code)"
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107551123,
+  "va": "0x1000a019",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e85aef0a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107551679,
+  "va": "0x1000a245",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e82eed0a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107552086,
+  "va": "0x1000a3dc",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e897eb0a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107552458,
+  "va": "0x1000a550",
+  "orig": "85c0c7862c0a000000000000c786300a000000000000",
+  "new": "e823ea0a009090909090909090909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107553023,
+  "va": "0x1000a785",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e8eee70a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107553482,
+  "va": "0x1000a950",
+  "orig": "85c0c7862c0a000000000000c786300a000000000000",
+  "new": "e823e60a009090909090909090909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107553883,
+  "va": "0x1000aae1",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e892e40a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107554249,
+  "va": "0x1000ac4f",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e824e30a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107554792,
+  "va": "0x1000ae6e",
+  "orig": "3bc3899e2c0a0000899e300a0000",
+  "new": "e805e10a00909090909090909090",
+  "inplace": true,
+  "desc": "enemy aim: reaction time before the first shot",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107523820,
+  "va": "0x10003572",
+  "orig": "ff90d0010000",
+  "new": "e809590b0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107530883,
+  "va": "0x10005109",
+  "orig": "ff92d0010000",
+  "new": "e8723d0b0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107551903,
+  "va": "0x1000a325",
+  "orig": "ff90d0010000",
+  "new": "e856eb0a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107560417,
+  "va": "0x1000c467",
+  "orig": "ff90d0010000",
+  "new": "e814ca0a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107561361,
+  "va": "0x1000c817",
+  "orig": "ff91d0010000",
+  "new": "e864c60a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107561497,
+  "va": "0x1000c89f",
+  "orig": "ff91d0010000",
+  "new": "e8dcc50a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107589443,
+  "va": "0x100135c9",
+  "orig": "ff90d0010000",
+  "new": "e8b2580a0090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107694934,
+  "va": "0x1002d1dc",
+  "orig": "ff90d0010000",
+  "new": "e89fbc080090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107698899,
+  "va": "0x1002e159",
+  "orig": "ff90d0010000",
+  "new": "e822ad080090",
+  "inplace": true,
+  "desc": "enemy aim: GetObjectPos(target) goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107542980,
+  "va": "0x1000804a",
+  "orig": "ff9238020000",
+  "new": "e8610e0b0090",
+  "inplace": true,
+  "desc": "enemy aim: head target goes through the aim fix",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 108267514,
+  "va": "0x100b8e80",
+  "orig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "new": "5357e8000000005b8b8301680300ff742410ff742410ff90d001000083c4088b44240c8b7c2410e8400000005f5bc3905357e8000000005b8b83d1670300ff742418ff742418ff742418ff742418ff903802000083c410508b7c24188b442410e807000000585f5bc39090905357e8000000005b83ec0c8b8b9567030054508b11ff9200010000e82c00000083f803771ed98483f9000000b903000000d9448cfcd8c9d86c8ffcd95c8ffce2f0ddd883c40c5f5bc39090905357e8000000005b8d8351e10000508b8349670300ff90040100005985c07416508b8b49670300ff9108010000db1c245883f8037605b8040000005f5bc390905357e8000000005b505152c7862c0a0000000000008b86540a0000ff5024d9c0d8a6300a0000d9e4dfe0f6c401750fd89b7d760000dfe0f6c401752deb02ddd8e87bffffff83f8037715d8a6380a0000d884836d760000d99e300a0000eb0cc786300a000000000000ddd85a59585f5b85c0c390",
+  "inplace": true,
+  "desc": "enemy aim: aim behind a moving target, reaction time (code in the tail of .text)",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 108267878,
+  "va": "0x100b8fec",
+  "orig": "00000000000000000000000000000000",
+  "new": "9a99193ecdcccc3dcdcc4c3d00000000",
+  "inplace": true,
+  "desc": "enemy aim settings: Lag per difficulty",
+  "optional": true,
+  "tune": "lag"
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 108298086,
+  "va": "0x100c05ec",
+  "orig": "00000000000000000000000000000000",
+  "new": "0000003fcdcccc3e0000803e00000000",
+  "inplace": true,
+  "desc": "enemy aim settings: Reaction per difficulty",
+  "optional": true,
+  "tune": "react"
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 108298102,
+  "va": "0x100c05fc",
+  "orig": "00000000",
+  "new": "0000c03f",
+  "inplace": true,
+  "desc": "enemy aim: keep-rhythm window",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107513698,
+  "va": null,
+  "orig": "ea750000",
+  "new": "00760000",
+  "inplace": true,
+  "desc": ".rdata VirtualSize covers the reaction times",
+  "optional": true
+ },
+ {
+  "file": "BLOOD2NM.REZ",
+  "offset": 107513658,
+  "va": null,
+  "orig": "807e0b00",
+  "new": "00800b00",
+  "inplace": true,
+  "desc": ".text VirtualSize covers the aim code",
+  "optional": true
  }
 ]

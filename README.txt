@@ -1,5 +1,5 @@
-﻿BLOOD2-JDFPSFIX - Blood II: The Chosen on Windows 11, unlocked FPS
-====================================================================
+﻿BLOOD2-JDFIX - Blood II: The Chosen on Windows 11: unlocked FPS, widescreen, raw mouse, fairer enemy aim
+========================================================================================================
 
 For the Steam/GOG version 2.1.
 
@@ -16,6 +16,15 @@ WHAT IT DOES
   1000 pixels (black screen, window that won't close). Above that limit the
   game runs at 900 lines (1600x900 on a 1920x1080 monitor) and dgVoodoo draws
   the 3D at the desktop resolution, so the picture stays sharp.
+- Fairer enemy aim. In the original game enemies shoot you the instant they
+  see you (e.g. when you step out from a corner) and never miss while you
+  move. Now they need a short reaction time before the first shot, and their
+  aim trails a moving player slightly. Both are set per difficulty in
+  Blood2Fix_Aim.ini (game folder): run "Aim Settings.bat", change the values,
+  save and close Notepad. 0 = original game. Defaults (seconds):
+    Easy Lag 0.15 Reaction 0.50 | Medium Lag 0.10 Reaction 0.40
+    Hard Lag 0.05 Reaction 0.25 | Insane 0 / 0 (original)
+  Works in both the main campaign and Nightmares.
 - Always opens on the primary monitor.
 - Widescreen Hor+: the vertical view stays the original 4:3 one and you see
   more at the sides. This covers the normal view, the sniper zoom, the Seeing
@@ -25,7 +34,7 @@ WHAT IT DOES
   counts go straight to every frame. The input buffer also grows from 64 to
   1024 events and is emptied every frame: with 1000 Hz+ mice, fast moves no
   longer lose counts.
-  Sensitivity is set like in Shogo-JDFpsFix (scale 0.00125 in autoexec.cfg):
+  Sensitivity is set like in Shogo-JDFix (scale 0.00125 in autoexec.cfg):
   if you change it from the game menu, running the installer sets it back.
   Mouse movement is spread evenly over the frames (about 12 ms): no more
   "slow-slow-jump" stutter when the mouse rate (e.g. 125 Hz) doesn't match the

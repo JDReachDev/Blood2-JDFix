@@ -6,6 +6,7 @@ Run it against the ORIGINAL files: python build_blood2.py <folder with Client.ex
 """
 import json, os, struct, sys
 import pefile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from keystone import Ks, KS_ARCH_X86, KS_MODE_32
 
 ks = Ks(KS_ARCH_X86, KS_MODE_32)
@@ -314,6 +315,246 @@ soi_off = pe.OPTIONAL_HEADER.get_file_offset() + 56
 assert struct.unpack_from("<I", raw, soi_off)[0] == pe.OPTIONAL_HEADER.SizeOfImage
 patches.append(dict(file=fn, offset=soi_off, va=None, orig=raw[soi_off:soi_off + 4].hex(),
                     new=struct.pack("<I", sec_va + 0x1000).hex(), desc="SizeOfImage covers .b2fx"))
+
+# ---------------------------------------------------------------------------------------------
+# OBJECT.LTO: enemy aim. Two copies are patched: BLOOD2P2.REZ (the last patch archive of the main
+# game) and BLOOD2NM.REZ (The Nightmare Levels, "Launch Nightmares" in the launcher).
+# 1. Lag. AI_Mgr::Fire aims exactly at m_vTargetPos, which is refreshed with the target's exact
+#    position (GetObjectPos(m_hTarget, &m_vTargetPos), and the "head" node when the body is
+#    blocked); the difficulty only changes damage and hit points. So on every difficulty enemies
+#    track you perfectly while you strafe ("aimbot"). Fix: at every place that refreshes
+#    m_vTargetPos, subtract target velocity * tau, with tau from GAME_DIFFICULTY (Easy 0.3 s,
+#    Medium 0.2 s, Hard 0.1 s, Insane 0 = original). Stand still and they still hit you.
+# 2. Reaction time. Every MC_Fire_* metacommand starts with  m_fTimeStart = m_fLoadTimeStart = 0
+#    and fires as soon as  now > m_fLoadTimeStart + m_fAttackLoadTime: the first shot leaves on the
+#    very first update, so peeking round a corner gets you shot instantly. react() sets
+#    m_fLoadTimeStart so that the first shot comes react[difficulty] seconds from now (Easy 0.5,
+#    Medium 0.4, Hard 0.25, Insane 0 = original). An enemy that shot less than WINDOW seconds ago
+#    keeps its normal reload pacing, so sustained fights are not slowed down.
+# The code is position independent (the DLL can be relocated) and goes into section slack.
+# ---------------------------------------------------------------------------------------------
+import aimcave
+
+B2_OBJPOS = aimcave.PIC_PROLOGUE + """
+    mov eax, dword ptr [ebx+{g_server}]
+    push dword ptr [esp+0x10]
+    push dword ptr [esp+0x10]
+    call dword ptr [eax+0x1d0]
+    add esp, 8
+    mov eax, dword ptr [esp+0x0c]
+    mov edi, dword ptr [esp+0x10]
+    call {abs_lag}
+    pop edi
+    pop ebx
+    ret
+"""
+B2_NODE = aimcave.PIC_PROLOGUE + """
+    mov eax, dword ptr [ebx+{g_server}]
+    push dword ptr [esp+0x18]
+    push dword ptr [esp+0x18]
+    push dword ptr [esp+0x18]
+    push dword ptr [esp+0x18]
+    call dword ptr [eax+0x238]
+    add esp, 16
+    push eax
+    mov edi, dword ptr [esp+0x18]
+    mov eax, dword ptr [esp+0x10]
+    call {abs_lag}
+    pop eax
+    pop edi
+    pop ebx
+    ret
+"""
+# lag(eax = hObj, edi = &pos): pos -= GetVelocity(hObj) * tau[GAME_DIFFICULTY]
+B2_LAG = aimcave.PIC_PROLOGUE + """
+    sub esp, 12
+    mov ecx, dword ptr [ebx+{g_server}]
+    push esp
+    push eax
+    mov edx, dword ptr [ecx]
+    call dword ptr [edx+0x100]
+    call {abs_diff}
+    cmp eax, 3
+    ja done
+    fld dword ptr [ebx+eax*4+{tau}]
+    mov ecx, 3
+lp:
+    fld dword ptr [esp+ecx*4-4]
+    fmul st(0), st(1)
+    fsubr dword ptr [edi+ecx*4-4]
+    fstp dword ptr [edi+ecx*4-4]
+    loop lp
+    fstp st(0)
+done:
+    add esp, 12
+    pop edi
+    pop ebx
+    ret
+"""
+# diff() -> eax = GAME_DIFFICULTY (0 Easy .. 3 Insane), 4 if it cannot be read
+B2_DIFF = aimcave.PIC_PROLOGUE + """
+    lea eax, [ebx+{s_diff}]
+    push eax
+    mov eax, dword ptr [ebx+{g_server}]
+    call dword ptr [eax+0x104]
+    pop ecx
+    test eax, eax
+    je unk
+    push eax
+    mov ecx, dword ptr [ebx+{g_server}]
+    call dword ptr [ecx+0x108]
+    fistp dword ptr [esp]
+    pop eax
+    cmp eax, 3
+    jbe out
+unk:
+    mov eax, 4
+out:
+    pop edi
+    pop ebx
+    ret
+"""
+# react(): esi = this, eax = current weapon; keeps every register, and leaves the flags of
+# test eax,eax as the replaced code did (the next instruction is je on the weapon pointer).
+B2_REACT = aimcave.PIC_PROLOGUE + """
+    push eax
+    push ecx
+    push edx
+    mov dword ptr [esi+0xa2c], 0
+    mov eax, dword ptr [esi+0xa54]
+    call dword ptr [eax+0x24]
+    fld st(0)
+    fsub dword ptr [esi+0xa30]
+    ftst
+    fnstsw ax
+    test ah, 1
+    jne fresh_pop
+    fcomp dword ptr [ebx+{window}]
+    fnstsw ax
+    test ah, 1
+    jne keep
+    jmp fresh
+fresh_pop:
+    fstp st(0)
+fresh:
+    call {abs_diff}
+    cmp eax, 3
+    ja orig
+    fsub dword ptr [esi+0xa38]
+    fadd dword ptr [ebx+eax*4+{react_t}]
+    fstp dword ptr [esi+0xa30]
+    jmp out
+orig:
+    mov dword ptr [esi+0xa30], 0
+keep:
+    fstp st(0)
+out:
+    pop edx
+    pop ecx
+    pop eax
+    pop edi
+    pop ebx
+    test eax, eax
+    ret
+"""
+TAU = struct.pack("<4f", 0.15, 0.1, 0.05, 0.0)
+REACT_DATA = struct.pack("<4f", 0.5, 0.4, 0.25, 0.0) + struct.pack("<f", 1.5)   # react_t[4], WINDOW
+
+
+def aim_patch(REZ, data_in_rdata, optional=False):
+    rez_pos, lto_size = aimcave.rez_find(os.path.join(GAME, REZ), "OBJECT.LTO")
+    with open(os.path.join(GAME, REZ), "rb") as f:
+        f.seek(rez_pos); lto = f.read(lto_size)
+    lpe = pefile.PE(data=lto)
+    text, rdata = lpe.sections[0], lpe.sections[1]
+    assert text.Name.startswith(b".text") and rdata.Name.startswith(b".rdata")
+    tbase = 0x10000000 + text.VirtualAddress
+    code = lto[text.PointerToRawData:text.PointerToRawData + text.Misc_VirtualSize]
+
+    def lto_patch(va_or_off, new, desc, is_va=True, tune=None):
+        off = va2off(lpe, va_or_off) if is_va else va_or_off
+        patches.append(dict(file=REZ, offset=rez_pos + off, va=hex(va_or_off) if is_va else None,
+                            orig=lto[off:off + len(new)].hex(), new=new.hex(), inplace=True, desc=desc,
+                            **({"optional": True} if optional else {}), **({"tune": tune} if tune else {})))
+
+    def lto_bytes(va, n):
+        o = va2off(lpe, va)
+        return lto[o:o + n]
+
+    def find_all(pat):
+        r, i = [], code.find(pat)
+        while i >= 0:
+            r.append(tbase + i); i = code.find(pat, i + 1)
+        return r
+
+    # "GAME_DIFFICULTY" and g_pServerDE (the code that reads it: mov eax,[g_pServerDE] / push "GAME_DIFFICULTY")
+    S_DIFF = 0x10000000 + lpe.get_rva_from_offset(lto.index(b"GAME_DIFFICULTY\0"))
+    users = find_all(b"\x68" + struct.pack("<I", S_DIFF))
+    gs = {struct.unpack_from("<I", lto_bytes(u - 9, 5), 1)[0] for u in users if lto_bytes(u - 9, 1) == b"\xa1"}
+    assert len(gs) == 1, gs
+    G_SERVER = gs.pop()
+    # GetObjectPos(<target>, &m_vTargetPos) calls (m_vTargetPos = this+0x994)
+    OBJPOS_SITES = [a for a in find_all(b"\xd0\x01\x00\x00") if lto_bytes(a - 2, 1) == b"\xff"
+                    and lto_bytes(a - 1, 1)[0] in (0x90, 0x91, 0x92) and b"\x94\x09\x00\x00" in lto_bytes(a - 26, 24)]
+    OBJPOS_SITES = [a - 2 for a in OBJPOS_SITES]
+    assert len(OBJPOS_SITES) == 9, [hex(a) for a in OBJPOS_SITES]
+    # CheckClearShot: GetModelNodeTransform(m_hTarget, "head", &m_vTargetPos, ...)
+    NODE_SITES = [a for a in find_all(bytes.fromhex("ff9238020000")) if lto_bytes(a - 0xE, 6) == bytes.fromhex("8dbe94090000")]
+    assert len(NODE_SITES) == 1, [hex(a) for a in NODE_SITES]
+    # The 9 MC_Fire_* starts: [cmp eax,ebx | test eax,eax] + m_fTimeStart = 0 + m_fLoadTimeStart = 0 (ebx = 0)
+    REACT_SITES = sorted([(a, 14) for a in find_all(bytes.fromhex("3bc3" "899e2c0a0000" "899e300a0000"))] +
+                         [(a, 22) for a in find_all(bytes.fromhex("85c0" "c7862c0a000000000000" "c786300a000000000000"))])
+    assert len(REACT_SITES) == 9, REACT_SITES
+    for s, n in REACT_SITES:
+        assert lto_bytes(s + n, 1) == b"\x74", hex(s)                                # je (no weapon)
+        assert lto_bytes(s - 6, 6) == bytes.fromhex("d99e380a0000"), hex(s)          # fstp m_fAttackLoadTime
+
+    glob = {"g_server": G_SERVER, "s_diff": S_DIFF}
+    routines = [("objpos", B2_OBJPOS), ("node", B2_NODE), ("lag", B2_LAG), ("diff", B2_DIFF), ("react", B2_REACT)]
+    if data_in_rdata:
+        # Nightmares: .rdata has only a few spare bytes, enough for react_t and WINDOW; the code and
+        # tau go into the tail of .text (already executable).
+        DATA = 0x10000000 + rdata.VirtualAddress + ((rdata.Misc_VirtualSize + 3) & ~3)
+        assert DATA + len(REACT_DATA) <= 0x10000000 + rdata.VirtualAddress + rdata.SizeOfRawData
+        glob.update(react_t=DATA, window=DATA + 16)
+        CAVE = tbase + ((text.Misc_VirtualSize + 0xF) & ~0xF)
+        LIMIT = tbase + text.SizeOfRawData
+        cave, at = aimcave.layout(CAVE, routines, [("tau", TAU)], LIMIT, glob)
+        where = "tail of .text"
+    else:
+        # Main game: everything in the tail of .rdata, made executable.
+        CAVE = 0x10000000 + rdata.VirtualAddress + ((rdata.Misc_VirtualSize + 0xF) & ~0xF)
+        LIMIT = 0x10000000 + rdata.VirtualAddress + rdata.SizeOfRawData
+        cave, at = aimcave.layout(CAVE, routines, [("tau", TAU), ("react_t", REACT_DATA[:16]),
+                                                   ("window", REACT_DATA[16:])], LIMIT, glob)
+        where = "tail of .rdata"
+        assert cave[at["react_t"] - CAVE:] == REACT_DATA
+
+    for s, n in REACT_SITES:
+        lto_patch(s, asm(f"call {at['react']:#x}", s) + bytes([0x90]) * (n - 5), "enemy aim: reaction time before the first shot")
+    for s in OBJPOS_SITES:
+        lto_patch(s, asm(f"call {at['objpos']:#x}", s) + bytes([0x90]), "enemy aim: GetObjectPos(target) goes through the aim fix")
+    for s in NODE_SITES:
+        lto_patch(s, asm(f"call {at['node']:#x}", s) + bytes([0x90]), "enemy aim: head target goes through the aim fix")
+    # The tables are separate entries marked "tune": the installer fills them from Blood2Fix_Aim.ini.
+    ncode = at["tau"] - CAVE
+    lto_patch(CAVE, cave[:ncode], f"enemy aim: aim behind a moving target, reaction time (code in the {where})")
+    lto_patch(at["tau"], cave[ncode:ncode + 16], "enemy aim settings: Lag per difficulty", tune="lag")
+    if data_in_rdata:
+        lto_patch(DATA, REACT_DATA[:16], "enemy aim settings: Reaction per difficulty", tune="react")
+        lto_patch(DATA + 16, REACT_DATA[16:], "enemy aim: keep-rhythm window")
+        lto_patch(rdata.get_file_offset() + 8, struct.pack("<I", rdata.SizeOfRawData), ".rdata VirtualSize covers the reaction times", is_va=False)
+        lto_patch(text.get_file_offset() + 8, struct.pack("<I", text.SizeOfRawData), ".text VirtualSize covers the aim code", is_va=False)
+    else:
+        lto_patch(at["react_t"], REACT_DATA[:16], "enemy aim settings: Reaction per difficulty", tune="react")
+        lto_patch(at["window"], REACT_DATA[16:], "enemy aim: keep-rhythm window")
+        hdr = rdata.get_file_offset()
+        lto_patch(hdr + 8, struct.pack("<I", rdata.SizeOfRawData), ".rdata VirtualSize covers the aim code", is_va=False)
+        lto_patch(hdr + 36, struct.pack("<I", rdata.Characteristics | 0x20000020), ".rdata executable (aim code)", is_va=False)
+
+
+aim_patch("BLOOD2P2.REZ", data_in_rdata=False)
+aim_patch("BLOOD2NM.REZ", data_in_rdata=True, optional=True)   # not every edition ships it
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(patches, open(OUT, "w"), indent=1)
