@@ -13,8 +13,8 @@ $BackupDirName = "Blood2Fix_Backup"
 function Say($msg, $color = "Gray") { Write-Host $msg -ForegroundColor $color }
 function Fail($msg) {
     Say ""
-    Say "ERRORE: $msg" Red
-    if (-not $Silent) { Read-Host "Premi INVIO per chiudere" | Out-Null }
+    Say "ERROR: $msg" Red
+    if (-not $Silent) { Read-Host "Press ENTER to close" | Out-Null }
     exit 1
 }
 
@@ -49,7 +49,7 @@ function Find-GameDir {
 function Pick-Folder {
     Add-Type -AssemblyName System.Windows.Forms
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlg.Description = "Seleziona la cartella di Blood II (quella con Client.exe)"
+    $dlg.Description = "Select the Blood II folder (the one with Client.exe)"
     if ($dlg.ShowDialog() -eq "OK") { return $dlg.SelectedPath }
     return $null
 }
@@ -99,25 +99,25 @@ function Set-IniKey($lines, $section, $key, $value) {
 Say ""
 Say "  ==============================================" Cyan
 Say "    $FixName  -  Blood II: The Chosen" Cyan
-Say "    dgVoodoo2 + FPS sbloccati con logica a tempo reale" Cyan
+Say "    dgVoodoo2 + unlocked FPS with real-time game logic" Cyan
 Say "  ==============================================" Cyan
 Say ""
 
 if (-not (Test-GameDir $GameDir)) { $GameDir = Find-GameDir }
 if (-not (Test-GameDir $GameDir)) {
-    if ($Silent) { Fail "Cartella del gioco non trovata. Usa -GameDir." }
-    Say "Cartella del gioco non trovata automaticamente." Yellow
+    if ($Silent) { Fail "Game folder not found. Use -GameDir." }
+    Say "Could not find the game folder automatically." Yellow
     $GameDir = Pick-Folder
-    if (-not (Test-GameDir $GameDir)) { Fail "La cartella scelta non contiene Blood II (Client.exe, Server.dll, BLOOD2.REZ)." }
+    if (-not (Test-GameDir $GameDir)) { Fail "The selected folder does not contain Blood II (Client.exe, Server.dll, BLOOD2.REZ)." }
 }
-Say "Gioco: $GameDir" Green
+Say "Game: $GameDir" Green
 
 $running = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -in "Client", "BLOOD2", "Blood2" -and $_.Path -and $_.Path.StartsWith($GameDir, [StringComparison]::OrdinalIgnoreCase) }
-if ($running) { Fail "Il gioco e' in esecuzione. Chiudilo e riprova." }
+if ($running) { Fail "The game is running. Close it and try again." }
 
 # Test write access (Program Files needs admin)
 try { $t = Join-Path $GameDir "__blood2fix_test.tmp"; [IO.File]::WriteAllText($t, "x"); Remove-Item $t } catch {
-    Fail "Non posso scrivere nella cartella del gioco. Avvia Installa.bat come amministratore."
+    Fail "Cannot write to the game folder. Run Install.bat as administrator."
 }
 
 # ---- verify every byte patch before touching anything -------------------------------------------
@@ -142,9 +142,9 @@ foreach ($p in $patches) {
         $g = New-Object byte[] ([int]$p.grow); [Array]::Copy($d, $g, $d.Length); $fileData[$p.file] = $g; $d = $g
     }
     $orig = HexToBytes $p.orig; $new = HexToBytes $p.new
-    if (BytesEqual $d $o $new) { $state = "gia' applicata" }
-    elseif (BytesEqual $d $o $orig) { $state = "da applicare"; $plan += , @($p.file, $o, $new) }
-    else { Fail ("{0}: versione non riconosciuta (offset 0x{1:X}). Serve Blood II 2.1 (Steam/GOG). Nessun file modificato." -f $p.file, $o) }
+    if (BytesEqual $d $o $new) { $state = "already applied" }
+    elseif (BytesEqual $d $o $orig) { $state = "to apply"; $plan += , @($p.file, $o, $new) }
+    else { Fail ("{0}: unrecognized version (offset 0x{1:X}). Needs Blood II 2.1 (Steam/GOG). No files were modified." -f $p.file, $o) }
     Say ("  [{0}] {1}: {2}" -f $state, $p.file, $p.desc) DarkGray
 }
 
@@ -162,15 +162,15 @@ if ($Fps -lt 0) {
     if ($Silent) { $Fps = $rec; if ($VSync -lt 0) { $VSync = 0 } }
     else {
         Say ""
-        Say "Il tuo schermo: $($mode.W)x$($mode.H) a $($mode.Hz) Hz" White
-        Say "Limite FPS (la logica di gioco e le cutscene restano a velocita' corretta con qualsiasi scelta):" White
-        Say "  1) $rec FPS  (consigliato: mouse reattivo come nei giochi moderni, ideale con G-Sync/FreeSync)"
-        Say "  2) V-Sync a $($mode.Hz) Hz  (monitor senza G-Sync/FreeSync: niente tearing, ma mouse meno reattivo)"
+        Say "Your screen: $($mode.W)x$($mode.H) at $($mode.Hz) Hz" White
+        Say "FPS limit (game logic and cutscenes run at the correct speed with any choice):" White
+        Say "  1) $rec FPS  (recommended: responsive mouse like in modern games, ideal with G-Sync/FreeSync)"
+        Say "  2) V-Sync at $($mode.Hz) Hz  (monitors without G-Sync/FreeSync: no tearing, but a less responsive mouse)"
         Say "  3) 144 FPS"
         Say "  4) 240 FPS"
-        Say "  5) Nessun limite"
-        Say "  6) Valore personalizzato"
-        $c = Read-Host "Scelta [1]"
+        Say "  5) No limit"
+        Say "  6) Custom value"
+        $c = Read-Host "Choice [1]"
         switch ($c) {
             "2" { $Fps = $mode.Hz; $VSync = 1 }
             "3" { $Fps = 144; $VSync = 0 }
@@ -191,14 +191,14 @@ $DgSha = "9afa493396feec7108f42a2d97661eef96bbaac5addf0dfb5cfbc3001cd76a0a"
 $DgFiles = [ordered]@{ "MS/x86/DDraw.dll" = "DDraw.dll"; "MS/x86/D3DImm.dll" = "D3DImm.dll"; "dgVoodooCpl.exe" = "dgVoodooCpl.exe"; "dgVoodoo.conf" = "dgVoodoo.conf" }
 $dg = Join-Path $Here "dgVoodoo"
 if (@($DgFiles.Values | Where-Object { -not (Test-Path (Join-Path $dg $_)) }).Count -gt 0) {
-    Say "Scarico dgVoodoo2 2.87.6 dal sito ufficiale (GitHub dege-diosg)..." Cyan
+    Say "Downloading dgVoodoo2 2.87.6 from the official release (GitHub dege-diosg)..." Cyan
     $zip = Join-Path $env:TEMP "dgVoodoo2_87_6.zip"
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $ProgressPreference = "SilentlyContinue"
         Invoke-WebRequest -Uri $DgUrl -OutFile $zip -UseBasicParsing
-    } catch { Fail "download di dgVoodoo2 non riuscito ($($_.Exception.Message)). Scaricalo a mano da $DgUrl e mettilo in $zip, poi riprova." }
-    if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne $DgSha) { Remove-Item $zip -Force; Fail "il file di dgVoodoo2 scaricato non corrisponde a quello atteso." }
+    } catch { Fail "dgVoodoo2 download failed ($($_.Exception.Message)). Download it manually from $DgUrl, save it as $zip and try again." }
+    if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne $DgSha) { Remove-Item $zip -Force; Fail "the downloaded dgVoodoo2 file does not match the expected one." }
     try { New-Item -ItemType Directory -Force $dg | Out-Null; [IO.File]::WriteAllText((Join-Path $dg ".w"), "") ; Remove-Item (Join-Path $dg ".w") }
     catch { $dg = Join-Path $env:TEMP "dgVoodoo2_87_6"; New-Item -ItemType Directory -Force $dg | Out-Null }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -206,11 +206,11 @@ if (@($DgFiles.Values | Where-Object { -not (Test-Path (Join-Path $dg $_)) }).Co
     try {
         foreach ($k in $DgFiles.Keys) {
             $e = $za.Entries | Where-Object { $_.FullName -replace '\\', '/' -eq $k } | Select-Object -First 1
-            if (-not $e) { Fail "dgVoodoo2: $k non trovato nell'archivio." }
+            if (-not $e) { Fail "dgVoodoo2: $k not found in the archive." }
             [IO.Compression.ZipFileExtensions]::ExtractToFile($e, (Join-Path $dg $DgFiles[$k]), $true)
         }
     } finally { $za.Dispose() }
-    Say "dgVoodoo2 scaricato e verificato" DarkGray
+    Say "dgVoodoo2 downloaded and verified" DarkGray
 }
 
 # ---- backup -----------------------------------------------------------------------------------
@@ -226,7 +226,7 @@ foreach ($f in $toBackup) {
     if (Test-Path $src) { Copy-Item $src (Join-Path $bk $f) -Force; $manifest[$f] = "existed" } else { $manifest[$f] = "absent" }
 }
 ($manifest.GetEnumerator() | ForEach-Object { "$($_.Key)|$($_.Value)" }) | Set-Content $manifestPath -Encoding ASCII
-Say "Backup in: $bk" DarkGray
+Say "Backup: $bk" DarkGray
 
 # ---- byte patches -----------------------------------------------------------------------------
 foreach ($x in $plan) {
@@ -235,7 +235,7 @@ foreach ($x in $plan) {
 }
 foreach ($f in ($plan | ForEach-Object { $_[0] } | Select-Object -Unique)) {
     [IO.File]::WriteAllBytes((Join-Path $GameDir $f), $fileData[$f])
-    Say "Patchato: $f" Green
+    Say "Patched: $f" Green
 }
 
 # ---- dgVoodoo2 install --------------------------------------------------------------------------------
@@ -262,7 +262,7 @@ $conf = Set-IniKey $conf "DirectX" "ForceVerticalSync" ($(if ($VSync -eq 1) { "t
 $conf = Set-IniKey $conf "DirectX" "dgVoodooWatermark" "false"
 $conf = Set-IniKey $conf "DirectX" "Resolution" ($(if ($forceRes) { "desktop" } else { "unforced" }))
 Set-Content (Join-Path $GameDir "dgVoodoo.conf") $conf -Encoding ASCII
-Say "dgVoodoo2 installato" Green
+Say "dgVoodoo2 installed" Green
 
 # ---- autoexec.cfg -----------------------------------------------------------------------------
 $ac = Join-Path $GameDir "autoexec.cfg"
@@ -278,13 +278,13 @@ $lines = Set-CfgVar $lines "InputRate" "1"
 $lines = @($lines | ForEach-Object { if ($_ -match '^scale "##mouse" "(##[XY]-axis)"') { "scale `"##mouse`" `"$($Matches[1])`" 0.001250" } else { $_ } })
 $lines = Set-CfgVar $lines "MouseSensitivity" "0.000000"
 Set-Content $ac $lines -Encoding ASCII
-if ($forceRes) { Say "autoexec.cfg aggiornato (MaxFPS 0, gioco ${gameW}x${gameH}, 3D a $($mode.W)x$($mode.H) via dgVoodoo)" Green }
-else { Say "autoexec.cfg aggiornato (MaxFPS 0, $($mode.W)x$($mode.H))" Green }
+if ($forceRes) { Say "autoexec.cfg updated (MaxFPS 0, game ${gameW}x${gameH}, 3D at $($mode.W)x$($mode.H) via dgVoodoo)" Green }
+else { Say "autoexec.cfg updated (MaxFPS 0, $($mode.W)x$($mode.H))" Green }
 
 Say ""
-if ($VSync -eq 1) { Say "Fatto! FPS: V-Sync a $($mode.Hz) Hz." Cyan }
-elseif ($Fps -eq 0) { Say "Fatto! FPS: nessun limite." Cyan }
-else { Say "Fatto! FPS: limite $Fps." Cyan }
-Say "Avvia il gioco normalmente da Steam. Per cambiare il limite FPS riesegui Installa.bat." Cyan
-Say "Per tornare all'originale esegui Disinstalla.bat." DarkGray
-if (-not $Silent) { Read-Host "Premi INVIO per chiudere" | Out-Null }
+if ($VSync -eq 1) { Say "Done! FPS: V-Sync at $($mode.Hz) Hz." Cyan }
+elseif ($Fps -eq 0) { Say "Done! FPS: no limit." Cyan }
+else { Say "Done! FPS: limit $Fps." Cyan }
+Say "Start the game from Steam as usual. To change the FPS limit, run Install.bat again." Cyan
+Say "To go back to the original game, run Uninstall.bat." DarkGray
+if (-not $Silent) { Read-Host "Press ENTER to close" | Out-Null }
